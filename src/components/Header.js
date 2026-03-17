@@ -121,32 +121,7 @@ function Header() {
             >
               Analyze
             </Link>
-            {/* <Link
-              to="/features"
-              style={styles.link}
-              onMouseOver={e => handleHover(e, true)}
-              onMouseOut={e => handleHover(e, false)}
-              onClick={(e) => {
-                handleClick('features');
-                const element = document.getElementById('features');
-                if (element) element.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              Features
-            </Link>
-            <Link
-              to="/how-it-works"
-              style={styles.link}
-              onMouseOver={e => handleHover(e, true)}
-              onMouseOut={e => handleHover(e, false)}
-              onClick={(e) => {
-                handleHover(e, false);
-                const element = document.getElementById('how-it-works');
-                if (element) element.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              How It Works
-            </Link> */}
+            
             <Link
   to="/"
   style={styles.link}

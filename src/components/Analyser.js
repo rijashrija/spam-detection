@@ -1,4 +1,4 @@
-import React, { useState,useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './Analyser.css';
 
@@ -7,8 +7,6 @@ const Analyser = ({ emailContent, setEmailContent }) => {
   const [analysisResult, setAnalysisResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
-  
 
   useEffect(() => {
     setContent(emailContent || '');
@@ -32,26 +30,38 @@ const Analyser = ({ emailContent, setEmailContent }) => {
     setError(null);
 
     try {
-      const response = await axios.post('http://localhost:5000/predict', {
+      
+      const response = await axios.post('/predict', {
         message: content
       });
 
       const result = response.data.result;
-      const finalConfidence = response.data.final_confidence || 50;
+      const finalConfidence = response.data.final_confidence ?? response.data.final_confidence === 0 ? response.data.final_confidence : 50;
 
       setAnalysisResult({
         score: finalConfidence,
         isSpam: result === 'Spam',
-        indicators: response.data.indicators || []
+        indicators: response.data.indicators || [],
+        removedStopwords: response.data.removed_stopwords || [],
+        tfidfValues: response.data.tfidf_values || []
       });
     } catch (err) {
-      setError(err.response?.data?.error || 'An error occurred');
+      console.error('Analyze error:', err);
+      if (err.response) {
+        console.error('Response status:', err.response.status);
+        console.error('Response data:', err.response.data);
+        setError(`Server error: ${err.response.status} - ${JSON.stringify(err.response.data)}`);
+      } else if (err.request) {
+        console.error('No response received', err.request);
+        setError('No response from server. Is the backend running?');
+      } else {
+        console.error('Request error', err.message);
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }
   };
-
-  
 
   const styles = {
     container: {
@@ -126,47 +136,6 @@ const Analyser = ({ emailContent, setEmailContent }) => {
       display: 'flex',
       justifyContent: 'center',
       alignItems: 'center'
-    },
-    sampleSection: {
-      backgroundColor: '#f8f9fa',
-      padding: '2rem',
-      marginTop: '2rem',
-      borderRadius: '10px'
-    },
-    sampleHeader: {
-      textAlign: 'center',
-      marginBottom: '1.5rem',
-      color: '#2c3e50'
-    },
-    sampleGrid: {
-      display: 'grid',
-      gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-      gap: '1.5rem'
-    },
-    sampleCard: {
-      backgroundColor: '#fff',
-      padding: '1.5rem',
-      borderRadius: '8px',
-      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-      transition: 'transform 0.2s'
-    },
-    sampleCardHover: {
-      transform: 'translateY(-5px)'
-    },
-    sampleButton: {
-      display: 'block',
-      width: '100%',
-      padding: '0.5rem',
-      marginTop: '1rem',
-      backgroundColor: '#5c7cfa',
-      color: 'white',
-      border: 'none',
-      borderRadius: '4px',
-      cursor: 'pointer',
-      transition: 'background-color 0.2s'
-    },
-    sampleButtonHover: {
-      backgroundColor: '#4a6cfa'
     }
   };
 
@@ -179,7 +148,7 @@ const Analyser = ({ emailContent, setEmailContent }) => {
         </p>
 
         <div style={styles.panels}>
-          
+
           <div style={styles.leftPanel}>
             <h2 style={styles.panelTitle}>📧 Email Content</h2>
             <textarea
@@ -202,7 +171,6 @@ const Analyser = ({ emailContent, setEmailContent }) => {
             </div>
           </div>
 
-          
           <div style={styles.rightPanel}>
             {error ? (
               <div style={{ color: 'red', textAlign: 'center' }}>
@@ -268,6 +236,49 @@ const Analyser = ({ emailContent, setEmailContent }) => {
                     </ul>
                   </div>
                 )}
+
+                
+                <div style={{ marginTop: '1rem', fontSize: '0.85rem' }}>
+                  <strong>Removed Stopwords:</strong>
+                  <div style={{
+                    padding: '0.5rem',
+                    backgroundColor: '#f8d7da',
+                    borderRadius: '5px',
+                    marginTop: '0.5rem'
+                  }}>
+                    {analysisResult.removedStopwords && analysisResult.removedStopwords.length > 0
+                      ? analysisResult.removedStopwords.join(', ')
+                      : "None"}
+                  </div>
+                </div>
+
+                
+                <div style={{ marginTop: '1rem', fontSize: '0.85rem' }}>
+                  <strong>TF-IDF (top features):</strong>
+                  <div style={{
+                    padding: '0.5rem',
+                    backgroundColor: '#f8d7da',
+                    borderRadius: '5px',
+                    marginTop: '0.5rem',
+                    maxHeight: "150px",
+                    overflowY: "auto",
+                    fontFamily: "monospace",
+                    fontSize: "0.8rem"
+                  }}>
+                    {analysisResult.tfidfValues && analysisResult.tfidfValues.length > 0 ? (
+                      <div>
+                        {analysisResult.tfidfValues.map((item, idx) => (
+                          <div key={idx}>
+                            {item.feature}: {Number(item.value).toFixed(4)}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div>No vector generated</div>
+                    )}
+                  </div>
+                </div>
+
               </div>
             ) : (
               <div style={{ textAlign: 'center', color: '#666' }}>
@@ -278,9 +289,6 @@ const Analyser = ({ emailContent, setEmailContent }) => {
           </div>
         </div>
       </div>
-      
-     
-      
     </>
   );
 };

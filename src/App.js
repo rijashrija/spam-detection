@@ -13,7 +13,7 @@ import ScrollToHash from "./components/ScrollToHash";
 function App() {
   const [emailContent, setEmailContent] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(
-  localStorage.getItem('isAuthenticated') === 'true'
+  false
 );
 
 

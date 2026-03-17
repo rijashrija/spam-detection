@@ -8,7 +8,7 @@ function ScrollToHash() {
     if (hash) {
       const element = document.querySelector(hash);
       if (element) {
-        // Small delay to ensure the section exists after route change
+        
         setTimeout(() => {
           element.scrollIntoView({ behavior: "smooth" });
         }, 150);

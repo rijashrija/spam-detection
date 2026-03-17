@@ -127,7 +127,7 @@ const EmailSpamChecker = () => {
         <div style={styles.inputContainer}>
           <input
             type="email"
-            placeholder="email@domain.com"
+            placeholder="Enter email"
             style={styles.input}
             value={email}
             onChange={(e) => {
